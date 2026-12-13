@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURYA PAVANI | Industrial AI Systems & Production Audit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          obsidian: '#090D16',
+          steel: '#111827',
+          steelLight: '#182234',
+          hairline: '#1E293B',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #090D16;
+    color: #F8FAFC;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle industrial blueprint grid background */
+  .blueprint-grid {
+    background-size: 36px 36px;
+    background-image: 
+      linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+  }
+
+  /* Custom Range Sliders */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #1E293B;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #F59E0B;
+    border: 2px solid #090D16;
+    margin-top: -6px;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.32);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #1E293B;
+  }
+  input[type="range"]::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #F59E0B;
+    border: 2px solid #090D16;
+  }
+
+  /* Custom Audit Checkboxes */
+  .audit-checkbox {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border: 1.75px solid #475569;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #090D16;
+    transition: all 0.15s ease;
+  }
+  .audit-item.checked .audit-checkbox {
+    background: #F59E0B;
+    border-color: #F59E0B;
+  }
+  .audit-item.checked .audit-checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .audit-item.checked .audit-label {
+    color: #94A3B8;
+    text-decoration: line-through;
+    text-decoration-color: #475569;
+  }
+
+  /* Print-only 1-page A4 Checklist styling */
+  #printableSheet {
+    display: none;
+  }
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 9mm 11mm;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #webAppRoot, #auditModal, #brandingModal, #toastNotification {
+      display: none !important;
+    }
+    #printableSheet {
+      display: block !important;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- MAIN INTERACTIVE WEB APPLICATION                                      -->
+  <!-- ===================================================================== -->
+  <div id="webAppRoot">
+
+    <!-- 1. STICKY EXECUTIVE NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-3">
+          <!-- Brand Mark & Name -->
+          <a href="#" class="flex items-center gap-3 group shrink-0">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-mono font-extrabold text-sm shadow-lg shadow-amber-500/20">
+              SP
+            </div>
+            <div>
+              <div id="navBrandName" class="text-sm sm:text-base font-extrabold tracking-tight text-slate-50 leading-none">
+                SURYA PAVANI
+              </div>
+              <div id="navBrandTagline" class="text-[10px] font-mono uppercase tracking-widest text-amber-400 mt-1">
+                Industrial AI Systems
+              </div>
+            </div>
+          </a>
+
+          <!-- Desktop Nav Links -->
+          <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-300">
+            <a href="#calculator" class="hover:text-amber-400 transition">Margin Leak Calculator</a>
+            <a href="#checklist" class="hover:text-amber-400 transition">10:00 AM Audit Checklist</a>
+            <a href="#solutions" class="hover:text-amber-400 transition">AI Automation Suite</a>
+            <a href="#roadmap" class="hover:text-amber-400 transition">Implementation Roadmap</a>
+          </nav>
+
+          <!-- Right Actions -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button type="button" onclick="openBrandingModal()" title="Customize Agency Branding" class="px-2.5 py-2 rounded-lg bg-steel hover:bg-steelLight border border-hairline text-slate-300 hover:text-amber-400 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="hidden sm:inline">Agency Settings</span>
+            </button>
+
+            <button type="button" onclick="openAuditModal('General 15-Min Plant Workflow Audit')" class="px-3.5 sm:px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/15 transition cursor-pointer whitespace-nowrap">
+              Book Free 15-Min Plant Audit
+            </button>
+
+            <!-- Mobile Menu Button -->
+            <button type="button" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg bg-steel border border-hairline text-slate-300 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-hairline space-y-2 text-xs font-semibold text-slate-300">
+          <a href="#calculator" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-steel hover:text-amber-400">Margin Leak Calculator</a>
+          <a href="#checklist" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-steel hover:text-amber-400">10:00 AM Audit Checklist</a>
+          <a href="#solutions" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-steel hover:text-amber-400">AI Automation Suite</a>
+          <a href="#roadmap" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-steel hover:text-amber-400">Implementation Roadmap</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. HIGH-IMPACT HERO SECTION -->
+    <section class="relative overflow-hidden blueprint-grid border-b border-hairline pt-10 pb-14 sm:pt-16 sm:pb-20">
+      <div class="absolute inset-0 bg-gradient-to-b from-obsidian/20 via-obsidian/70 to-obsidian pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          
+          <!-- Left Executive Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-steel border border-amber-500/30 text-amber-400 font-mono text-[11px] font-semibold tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              FOR SMALL &amp; MIDSIZE MANUFACTURING PLANTS &bull; ZERO ERP OVERHAUL REQUIRED
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-slate-50 leading-[1.12]">
+              Stop Losing <span class="text-amber-400">18%–25%</span> of Your Shop-Floor Capacity to Silent Morning Bottlenecks.
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+              We audit your production, RFQ, and dispatch workflows—and deploy WhatsApp-first AI automations that catch material shortages, machine micro-stops, and unclosed quotes <strong class="text-white font-semibold">before 10:00 AM</strong>.
+            </p>
+
+            <!-- Dual CTAs -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+              <a href="#calculator" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm text-center shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <span>Run Free Margin Leak Audit</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </a>
+
+              <a href="#checklist" class="px-6 py-3.5 rounded-xl bg-steel hover:bg-steelLight border border-slate-700 hover:border-amber-500/50 text-slate-100 font-bold text-sm text-center transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Download 15-Min Delay Checklist</span>
+              </a>
+            </div>
+
+            <!-- Trust / Telemetry Proof Strip -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-hairline/80 max-w-xl">
+              <div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums">14 Days</div>
+                <div class="text-xs text-slate-400">Zero-downtime deployment</div>
+              </div>
+              <div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-amber-400 tabular-nums">&lt; 10 Mins</div>
+                <div class="text-xs text-slate-400">AI RFQ-to-Quote turnaround</div>
+              </div>
+              <div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-slate-100 tabular-nums">100%</div>
+                <div class="text-xs text-slate-400">Works with Excel &amp; WhatsApp</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Live Simulated Plant Telemetry Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-steel border border-slate-700/90 shadow-2xl overflow-hidden">
+              <!-- Telemetry Top Header -->
+              <div class="bg-slate-950/90 px-4 py-3 border-b border-hairline flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="font-mono text-xs font-bold text-slate-200 tracking-wide">LIVE PLANT TELEMETRY &bull; 10:00 AM BRIEF</span>
+                </div>
+                <span class="font-mono text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">
+                  WHATSAPP BOT
+                </span>
+              </div>
+
+              <!-- Simulated WhatsApp Executive Feed -->
+              <div class="p-4 sm:p-5 space-y-3.5 bg-gradient-to-b from-steel to-obsidian/90">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>PLANT_01 // SHIFT_A_MORNING_PULSE</span>
+                  <span class="text-emerald-400">SYNCED 09:58 AM</span>
+                </div>
+
+                <!-- Telemetry Card Item 1 -->
+                <div class="rounded-xl bg-obsidian/90 border border-emerald-500/30 p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-emerald-400 font-mono flex items-center gap-1.5">
+                      <span>&#9679;</span> LINE 2 CNC &amp; VMC CELL
+                    </span>
+                    <span class="font-mono text-[11px] text-slate-400">06:00 AM SCAN</span>
+                  </div>
+                  <p class="text-xs text-slate-200 leading-relaxed">
+                    <strong class="text-white">100% Staged:</strong> 24-hr BOM, carbide inserts, and coolant verified. First-piece QC signed off at 08:14 AM.
+                  </p>
+                </div>
+
+                <!-- Telemetry Card Item 2 -->
+                <div class="rounded-xl bg-obsidian/90 border border-amber-500/40 p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-amber-400 font-mono flex items-center gap-1.5">
+                      <span>&#9888;</span> VENDOR #4 BRASS ROD PO DELAYED
+                    </span>
+                    <span class="font-mono text-[11px] text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded">AUTO-RESOLVED</span>
+                  </div>
+                  <p class="text-xs text-slate-200 leading-relaxed">
+                    Shipment delayed 4 hrs. <strong class="text-white">Alternate Batch B-14 auto-queued</strong> on Line 3—zero idle operator hours projected.
+                  </p>
+                </div>
+
+                <!-- Telemetry Card Item 3 -->
+                <div class="rounded-xl bg-obsidian/90 border border-slate-700 p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-sky-400 font-mono flex items-center gap-1.5">
+                      <span>&#9733;</span> DEAD QUOTE REVIVAL AGENT
+                    </span>
+                    <span class="font-mono text-[11px] text-emerald-400 font-bold">+₹4.8L PIPELINE</span>
+                  </div>
+                  <p class="text-xs text-slate-200 leading-relaxed">
+                    3 dormant OEM quotes (14+ days old) replied via WhatsApp. Sales Engineer call booked for <strong class="text-white">2:30 PM today</strong>.
+                  </p>
+                </div>
+
+                <!-- Quick Action inside Telemetry Card -->
+                <div class="pt-1 flex items-center justify-between border-t border-hairline">
+                  <span class="text-[11px] text-slate-400">Want this 2-line brief on your phone?</span>
+                  <button type="button" onclick="openAuditModal('10:00 AM WhatsApp Owner Brief Setup')" class="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer">
+                    <span>Map My Plant</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE SHOP-FLOOR MARGIN LEAK & DELAY COST CALCULATOR -->
+    <section id="calculator" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">
+              Diagnostic Tool 01 // Financial Bleed Estimator
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-50 tracking-tight">
+              Shop-Floor Margin Leak &amp; Delay Cost Calculator
+            </h2>
+            <p class="text-sm text-slate-400 mt-1.5 max-w-2xl">
+              Adjust your plant’s operating parameters below to calculate how much annual net profit is silently leaking through unlogged waiting time, setup delays, and preventable scrap.
+            </p>
+          </div>
+
+          <!-- Currency Toggle (INR / USD) -->
+          <div class="inline-flex items-center bg-steel border border-hairline rounded-xl p-1 self-start">
+            <button type="button" id="btnCurrencyINR" onclick="setCurrency('INR')" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+              ₹ INR
+            </button>
+            <button type="button" id="btnCurrencyUSD" onclick="setCurrency('USD')" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition cursor-pointer">
+              $ USD
+            </button>
+          </div>
+        </div>
+
+        <!-- Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          
+          <!-- Left Inputs Panel -->
+          <div class="lg:col-span-7 rounded-2xl bg-steel border border-hairline p-5 sm:p-7 space-y-6">
+            
+            <!-- Slider 1: Production Lines / Key Machines -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcLines" class="text-xs sm:text-sm font-bold text-slate-200">
+                  Production Lines / Key Bottleneck Machines
+                </label>
+                <span id="valLines" class="font-mono text-sm font-extrabold text-amber-400 bg-obsidian px-2.5 py-1 rounded border border-hairline tabular-nums">
+                  6 Machines
+                </span>
+              </div>
+              <input type="range" id="calcLines" min="1" max="50" step="1" value="6" oninput="recalculateMarginLeak()" class="w-full">
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>1 Machine</span>
+                <span>25 Machines</span>
+                <span>50 Machines</span>
+              </div>
+            </div>
+
+            <!-- Slider 2: Hourly Machine/Line Rate -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcRate" class="text-xs sm:text-sm font-bold text-slate-200">
+                  Average Hourly Machine / Line Revenue Rate
+                </label>
+                <span id="valRate" class="font-mono text-sm font-extrabold text-amber-400 bg-obsidian px-2.5 py-1 rounded border border-hairline tabular-nums">
+                  ₹2,500 / hr
+                </span>
+              </div>
+              <input type="range" id="calcRate" min="500" max="15000" step="100" value="2500" oninput="recalculateMarginLeak()" class="w-full">
+              <div id="rateScaleLabels" class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>₹500/hr</span>
+                <span>₹7,500/hr</span>
+                <span>₹15,000/hr</span>
+              </div>
+            </div>
+
+            <!-- Slider 3: Unplanned Waiting / Setup / Micro-Stop Minutes per Shift -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcDelayMins" class="text-xs sm:text-sm font-bold text-slate-200">
+                  Unplanned Waiting / Setup / Micro-Stop Minutes per Shift
+                </label>
+                <span id="valDelayMins" class="font-mono text-sm font-extrabold text-amber-400 bg-obsidian px-2.5 py-1 rounded border border-hairline tabular-nums">
+                  45 mins / shift
+                </span>
+              </div>
+              <input type="range" id="calcDelayMins" min="10" max="180" step="5" value="45" oninput="recalculateMarginLeak()" class="w-full">
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>10 mins (Lean)</span>
+                <span>60 mins (Typical)</span>
+                <span>180 mins (Severe)</span>
+              </div>
+            </div>
+
+            <!-- Row: Shifts per Day & Working Days/Year -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-2">Shifts per Day (8 hrs/shift)</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="setShifts(1)" id="shiftBtn1" class="shift-btn py-2 rounded-lg font-mono text-xs font-bold bg-obsidian border border-hairline text-slate-300 hover:border-amber-500/50 cursor-pointer">
+                    1 Shift
+                  </button>
+                  <button type="button" onclick="setShifts(2)" id="shiftBtn2" class="shift-btn py-2 rounded-lg font-mono text-xs font-bold bg-amber-500 text-slate-950 border border-amber-500 cursor-pointer">
+                    2 Shifts
+                  </button>
+                  <button type="button" onclick="setShifts(3)" id="shiftBtn3" class="shift-btn py-2 rounded-lg font-mono text-xs font-bold bg-obsidian border border-hairline text-slate-300 hover:border-amber-500/50 cursor-pointer">
+                    3 Shifts
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label for="calcDays" class="text-xs font-bold text-slate-300">Working Days / Year</label>
+                  <span id="valDays" class="font-mono text-xs font-bold text-amber-400 tabular-nums">300 Days</span>
+                </div>
+                <input type="range" id="calcDays" min="240" max="360" step="5" value="300" oninput="recalculateMarginLeak()" class="w-full mt-2">
+              </div>
+            </div>
+
+            <!-- Slider 4: Monthly Scrap & Rework Rate % -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcScrap" class="text-xs sm:text-sm font-bold text-slate-200">
+                  Monthly Scrap &amp; Rework Rate (% of Production Value)
+                </label>
+                <span id="valScrap" class="font-mono text-sm font-extrabold text-amber-400 bg-obsidian px-2.5 py-1 rounded border border-hairline tabular-nums">
+                  4.5%
+                </span>
+              </div>
+              <input type="range" id="calcScrap" min="0.5" max="15" step="0.5" value="4.5" oninput="recalculateMarginLeak()" class="w-full">
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>0.5%</span>
+                <span>5.0% Industry Avg</span>
+                <span>15.0%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Real-Time Telemetry Outputs Panel -->
+          <div class="lg:col-span-5 rounded-2xl bg-gradient-to-b from-steel to-obsidian border border-amber-500/30 p-5 sm:p-7 flex flex-col justify-between shadow-xl">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-hairline pb-3">
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-400">
+                  ANNUALIZED MARGIN BLEED
+                </span>
+                <span class="font-mono text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                  REAL-TIME AUDIT
+                </span>
+              </div>
+
+              <!-- Metric 1: Annual Hidden Downtime Loss -->
+              <div class="rounded-xl bg-obsidian/90 border border-hairline p-4">
+                <div class="text-xs text-slate-400 font-medium mb-1">Annual Hidden Downtime &amp; Waiting Loss</div>
+                <div id="outDowntimeLoss" class="font-mono text-2xl sm:text-3xl font-extrabold text-rose-400 tabular-nums">
+                  ₹67,50,000
+                </div>
+                <div id="outDowntimeHours" class="text-[11px] font-mono text-slate-500 mt-1">
+                  2,700 lost machine-hours / year
+                </div>
+              </div>
+
+              <!-- Metric 2: Annual Scrap & Rework Bleed -->
+              <div class="rounded-xl bg-obsidian/90 border border-hairline p-4">
+                <div class="text-xs text-slate-400 font-medium mb-1">Annual Scrap &amp; Rework Margin Bleed</div>
+                <div id="outScrapLoss" class="font-mono text-2xl sm:text-3xl font-extrabold text-amber-400 tabular-nums">
+                  ₹32,40,000
+                </div>
+                <div class="text-[11px] font-mono text-slate-500 mt-1">
+                  Material, rework labor &amp; missed first-piece QC
+                </div>
+              </div>
+
+              <!-- Metric 3: Total Recoverable Margin -->
+              <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/40 p-4">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-emerald-300">Realistic Recoverable Margin (42% AI Recovery)</span>
+                </div>
+                <div id="outRecoverable" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">
+                  ₹41,95,800 / yr
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">
+                  Conservative 35%–50% recovery achieved by catching material, tooling, and QC drift before 10:00 AM.
+                </p>
+              </div>
+            </div>
+
+            <!-- CTA Button inside Calculator -->
+            <div class="pt-5 mt-5 border-t border-hairline">
+              <button type="button" onclick="openAuditModalWithCalc()" class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                <span>Generate Custom Audit Report &amp; Plant Map</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE 15-MINUTE DAILY PRODUCTION DELAY PREVENTION AUDIT -->
+    <section id="checklist" class="py-14 sm:py-20 border-b border-hairline bg-steel/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Section Header & Live Score Telemetry Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+          <div>
+            <div class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">
+              Diagnostic Tool 02 // Interactive Shop-Floor Self-Audit
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-50 tracking-tight">
+              The 15-Minute Daily Production Delay Prevention Audit
+            </h2>
+            <p class="text-sm text-slate-400 mt-1.5 max-w-2xl">
+              Check the items your floor supervisors consistently verify <strong class="text-slate-200">before 10:00 AM</strong> every morning—or export the 1-page printable A4 PDF for your shop-floor clipboard.
+            </p>
+          </div>
+
+          <!-- Live Floor Control Score Widget -->
+          <div class="rounded-2xl bg-steel border border-slate-700 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Floor Control Score</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="auditScoreDisplay" class="font-mono text-3xl font-extrabold text-amber-400 tabular-nums">0 / 11</span>
+                <span id="auditStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                  FIREFIGHTING MODE
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto pt-2 sm:pt-0 sm:pl-4 border-t sm:border-t-0 sm:border-l border-hairline">
+              <button type="button" onclick="resetAuditChecks()" class="px-3 py-2 rounded-lg bg-obsidian hover:bg-slate-800 border border-hairline text-xs font-semibold text-slate-300 transition cursor-pointer">
+                Reset
+              </button>
+              <button type="button" onclick="exportChecklistPDF()" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow transition cursor-pointer flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Export 1-Page Print/PDF Checklist</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Operational Stages Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          
+          <!-- Stage 1 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-5">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-100">
+                1. First-Hour Material &amp; Tooling
+              </h3>
+              <span class="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                4 MINS
+              </span>
+            </div>
+            <ul class="space-y-3">
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Next-24-Hour BOM Staging:</strong> Raw materials, fasteners, and packing physically staged at workstations for today &amp; tomorrow <span class="text-slate-400 italic">(verified physically, not just ERP/stock sheet)</span>.
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Tooling &amp; Consumables Ready:</strong> Dies, molds, cutting inserts, welding wire, and lubricants pre-staged at machines before shift start.
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Vendor ETA Red-Flag Check:</strong> Any critical POs due today or tomorrow unconfirmed? <span class="text-slate-400 italic">(If yes, swap in an alternate batch immediately)</span>.
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-5">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-100">
+                2. Machine &amp; Maintenance Pulse
+              </h3>
+              <span class="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                3 MINS
+              </span>
+            </div>
+            <ul class="space-y-3">
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Yesterday’s Unlogged Micro-Stops:</strong> Outgoing operator asked: <em>"Which machine ran sluggish, overheated, or needed extra adjustment?"</em>
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Critical Spare Buffer:</strong> High-wear spares (belts, sensors, bearings, fuses) for top 3 bottleneck machines confirmed physically in cabinet.
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">First-Piece QC Sign-Off:</strong> First unit off the line passes dimensional/visual inspection within 15 minutes of startup.
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-5">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-100">
+                3. Single-Point Labor Coverage
+              </h3>
+              <span class="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                3 MINS
+              </span>
+            </div>
+            <ul class="space-y-3">
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Bottleneck Station Staffing:</strong> All high-skill stations (CNC setup, TIG welding, final testing) staffed and clocked in for today’s shift.
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Cross-Trained Backup Assigned:</strong> If a lead operator is absent or leaves early, a cross-trained backup is assigned before 9:00 AM.
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-5">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-100">
+                4. Floor-to-Dispatch Handoff
+              </h3>
+              <span class="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                3 MINS
+              </span>
+            </div>
+            <ul class="space-y-3">
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">48-Hour Dispatch Lock:</strong> Top 3 orders leaving in 48 hours have boxes, labels, and invoice/E-way bill details staged now.
+                </div>
+              </li>
+              <li onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-transparent hover:border-hairline cursor-pointer transition select-none">
+                <span class="audit-checkbox mt-0.5">
+                  <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="audit-label text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <strong class="text-white">Rework Pile Assigned:</strong> Yesterday’s QC hold/rework bin assigned to a named technician with a same-day completion target.
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Stage 5: Full Width Highlight -->
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500/10 via-steel to-steel border border-amber-500/40 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-3 mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-400">
+              5. The 2-Minute Daily Owner Pulse (The "One Red Flag" Rule)
+            </h3>
+            <span class="font-mono text-xs font-extrabold text-slate-950 bg-amber-400 px-3 py-0.5 rounded-full">
+              2 MINS &bull; BY 10:00 AM SHARP
+            </span>
+          </div>
+          <div onclick="toggleAuditItem(this)" role="checkbox" aria-checked="false" tabindex="0" onkeydown="handleAuditKey(event, this)" class="audit-item flex items-start gap-3 p-2.5 rounded-xl bg-obsidian/70 hover:bg-obsidian border border-transparent hover:border-amber-500/30 cursor-pointer transition select-none">
+            <span class="audit-checkbox mt-0.5">
+              <svg class="w-3 h-3 text-slate-950 opacity-0 scale-75 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div class="audit-label text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+              <strong class="text-white">Single Threat Escalation:</strong> By 10:00 AM sharp, your floor supervisor answers one question: <em>"What is the single biggest threat to today’s dispatch target, and what is being done before noon to fix it?"</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- Myron Golden Bridge Callout -->
+        <div class="mt-6 rounded-2xl bg-obsidian border border-hairline p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-mono font-bold text-amber-400 uppercase">Why Manual Checklists Stall After Week 2</div>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+              Your supervisors are already busy managing machines and operators. Asking them to manually chase vendor ETAs and fill out forms creates extra admin work. <strong class="text-white">Our AI agents automate all 11 checks in the background via WhatsApp &amp; Excel.</strong>
+            </p>
+          </div>
+          <button type="button" onclick="openAuditModal('Automate the 15-Min Morning Checklist')" class="shrink-0 px-5 py-3 rounded-xl bg-steel hover:bg-steelLight border border-amber-500/40 text-amber-400 font-bold text-xs transition cursor-pointer">
+            Automate This Checklist &rarr;
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. THE 5 CORE AI AUTOMATION MODULES (VALUE-LADDER SOLUTIONS) -->
+    <section id="solutions" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <div class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">
+            Paid Value-Ladder Architecture // Plug-and-Play Modules
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-50 tracking-tight">
+            The 5 Core AI Automation Modules for Manufacturing
+          </h2>
+          <p class="text-sm text-slate-400 mt-1.5">
+            Start with your #1 bottleneck. Every module integrates directly with your existing Google Sheets, Excel files, Tally/ERP exports, and WhatsApp—no expensive software migration.
+          </p>
+        </div>
+
+        <!-- Interactive Filter Tabs -->
+        <div class="flex flex-wrap gap-2 mb-7">
+          <button type="button" onclick="selectModule(0)" id="modTab0" class="mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+            01. 10:00 AM Delay &amp; WhatsApp Pulse
+          </button>
+          <button type="button" onclick="selectModule(1)" id="modTab1" class="mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-steel border border-hairline text-slate-300 hover:text-white transition cursor-pointer">
+            02. 10-Min AI RFQ-to-Quote Engine
+          </button>
+          <button type="button" onclick="selectModule(2)" id="modTab2" class="mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-steel border border-hairline text-slate-300 hover:text-white transition cursor-pointer">
+            03. Dead Quote Revival Agent
+          </button>
+          <button type="button" onclick="selectModule(3)" id="modTab3" class="mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-steel border border-hairline text-slate-300 hover:text-white transition cursor-pointer">
+            04. Supplier ETA &amp; Stock Sentinel
+          </button>
+          <button type="button" onclick="selectModule(4)" id="modTab4" class="mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-steel border border-hairline text-slate-300 hover:text-white transition cursor-pointer">
+            05. Multilingual SOP Copilot
+          </button>
+        </div>
+
+        <!-- Active Module Spotlight Panel -->
+        <div id="moduleSpotlight" class="rounded-2xl bg-steel border border-slate-700 p-6 sm:p-8 mb-8 shadow-xl">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Complete 5-Card Executive Matrix -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Card 1 -->
+          <div onclick="selectModule(0)" class="rounded-2xl bg-steel/70 hover:bg-steel border border-hairline hover:border-amber-500/40 p-5 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold text-amber-400">MODULE 01</span>
+                <span class="font-mono text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">MOST POPULAR</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mb-2">10:00 AM Production Delay &amp; WhatsApp Pulse Bot</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                6:00 AM automated stock/PO scan, 8:30 AM 3-tap supervisor WhatsApp check-in, and a clean 10:00 AM 2-line owner red-flag brief.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">ROI: -22% Idle Time</span>
+              <span class="font-bold text-amber-400">Inspect &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div onclick="selectModule(1)" class="rounded-2xl bg-steel/70 hover:bg-steel border border-hairline hover:border-amber-500/40 p-5 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold text-amber-400">MODULE 02</span>
+                <span class="font-mono text-[11px] text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">REVENUE SPEED</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mb-2">10-Minute AI RFQ-to-Quote Engine</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Parses incoming PDF/CAD drawings &amp; BOM tables, cross-checks live raw material rates, and drafts ready-to-send quotes in under 10 minutes.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">ROI: 3x Quote Velocity</span>
+              <span class="font-bold text-amber-400">Inspect &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div onclick="selectModule(2)" class="rounded-2xl bg-steel/70 hover:bg-steel border border-hairline hover:border-amber-500/40 p-5 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold text-amber-400">MODULE 03</span>
+                <span class="font-mono text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">QUICK WIN</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mb-2">Dead Quote Revival AI Agent</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Automatically follows up on unclosed industrial quotes at Day 3, 7, 14, and 30 via WhatsApp &amp; email, routing hot buyers to your sales lead.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">ROI: +12–18% Win Rate</span>
+              <span class="font-bold text-amber-400">Inspect &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div onclick="selectModule(3)" class="rounded-2xl bg-steel/70 hover:bg-steel border border-hairline hover:border-amber-500/40 p-5 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold text-amber-400">MODULE 04</span>
+                <span class="font-mono text-[11px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">SUPPLY SHIELD</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mb-2">Supplier ETA &amp; Raw Material Early-Warning Monitor</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Tracks open purchase orders, flags unconfirmed vendor dispatches 48 hours early, and auto-drafts RFQs to backup suppliers when stock dips.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">ROI: Zero Line Starvation</span>
+              <span class="font-bold text-amber-400">Inspect &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div onclick="selectModule(4)" class="rounded-2xl bg-steel/70 hover:bg-steel border border-hairline hover:border-amber-500/40 p-5 transition cursor-pointer flex flex-col justify-between md:col-span-2 lg:col-span-2">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold text-amber-400">MODULE 05</span>
+                <span class="font-mono text-[11px] text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded">SHOP-FLOOR AI</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mb-2">Multilingual Shop-Floor SOP Copilot (Telugu, Hindi, Tamil &amp; English)</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                QR-code WhatsApp assistant mounted right on your machines—trained on your setup manuals, troubleshooting guides, and QC checklists so junior operators get instant step-by-step answers in their native language without pulling senior engineers off the line.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="font-mono text-slate-400">ROI: -40% Setup &amp; Onboarding Errors</span>
+              <span class="font-bold text-amber-400">Inspect &rarr;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 14-DAY ZERO-DISRUPTION DEPLOYMENT ROADMAP -->
+    <section id="roadmap" class="py-14 sm:py-20 border-b border-hairline bg-steel/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <div class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">
+            Implementation Protocol // Zero Floor Downtime
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-50 tracking-tight">
+            14-Day Zero-Disruption Deployment Process
+          </h2>
+          <p class="text-sm text-slate-400 mt-1.5">
+            We never halt production or force operators to learn complex dashboards. Everything runs silently in shadow mode before going live.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Step 1 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-6 relative">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-mono font-extrabold text-sm flex items-center justify-center">
+                01
+              </span>
+              <span class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded">
+                DAY 1
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2">
+              15-Minute Bottleneck &amp; Margin Audit
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              We review one sample RFQ, your current production/stock tracker, and your morning handoff routine to pinpoint the highest-ROI automation wedge.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-6 relative">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-mono font-extrabold text-sm flex items-center justify-center">
+                02
+              </span>
+              <span class="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded">
+                DAYS 2–7
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2">
+              Shadow-Mode Integration with Existing Tools
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              We wire our AI agents directly to your existing Google Sheets, Excel files, email inbox, and WhatsApp Business API—testing accuracy in the background without touching live operations.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-2xl bg-steel border border-hairline p-6 relative">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-mono font-extrabold text-sm flex items-center justify-center">
+                03
+              </span>
+              <span class="font-mono text-xs font-bold text-sky-400 bg-sky-500/10 border border-sky-500/30 px-2.5 py-1 rounded">
+                DAYS 8–14
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2">
+              Supervisor 3-Tap Onboarding &amp; Go-Live
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              A 10-minute floor huddle trains supervisors on 3-tap WhatsApp check-ins. By Day 14, your 10:00 AM Owner Red-Flag Brief runs automatically every morning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. HIGH-CONVERTING EXECUTIVE CTA & FOOTER -->
+    <section class="py-14 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-br from-steel via-steel to-obsidian border border-amber-500/40 p-7 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs font-bold mb-4">
+            NO OBLIGATION &bull; BUILT FOR PLANT OWNERS &amp; OPERATIONS HEADS
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight max-w-2xl mx-auto leading-tight">
+            Ready to See Your Plant’s 10:00 AM Automation Map?
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-3 max-w-xl mx-auto leading-relaxed">
+            Book a free 15-minute diagnostic call—or message <span class="font-mono font-bold text-amber-400">"DELAY"</span> on WhatsApp—and we’ll map out how to eliminate your #1 morning bottleneck in 14 days.
+          </p>
+
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <button type="button" onclick="openAuditModal('Free 15-Min Plant Workflow Audit')" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
+              Book Free 15-Min Plant Workflow Audit
+            </button>
+            <button type="button" onclick="launchDirectWhatsApp('DELAY')" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-obsidian hover:bg-slate-900 border border-slate-700 hover:border-emerald-500/50 text-emerald-400 font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2">
+              <span>WhatsApp "DELAY" Now</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-hairline bg-slate-950 py-10 text-xs text-slate-400">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-6 h-6 rounded bg-amber-500 text-slate-950 font-mono font-extrabold text-xs flex items-center justify-center">SP</span>
+            <span id="footerBrandName" class="text-sm font-extrabold text-slate-100">SURYA PAVANI | Industrial AI Systems</span>
+          </div>
+          <p class="text-slate-500 max-w-md">
+            Precision AI workflow audits &amp; WhatsApp-first shop-floor automations for small and midsize manufacturing plants.
+          </p>
+        </div>
+
+        <div class="space-y-1.5 md:text-right font-mono text-[11px]">
+          <div id="footerContactLine" class="text-slate-300">
+            WhatsApp: +91 98480 00000 &bull; audit@sp-powertech.ai.studio
+          </div>
+          <div class="text-slate-500">
+            &copy; <span id="currentYear">2026</span> <span id="footerCopyrightName">SURYA PAVANI AI Systems</span>. All rights reserved.
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: BOOK FREE 15-MIN PLANT WORKFLOW AUDIT                        -->
+  <!-- ===================================================================== -->
+  <div id="auditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-steel border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="bg-obsidian px-6 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-400">Executive Diagnostic</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Book Free 15-Min Plant Workflow Audit</h3>
+        </div>
+        <button type="button" onclick="closeAuditModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-steel border border-hairline cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Form View -->
+      <form id="auditLeadForm" onsubmit="submitAuditForm(event)" class="p-6 space-y-4">
+        <div id="auditContextBanner" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs text-amber-300 font-mono"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="leadOwnerName" class="block text-xs font-bold text-slate-300 mb-1">Owner / Plant Head Name *</label>
+            <input type="text" id="leadOwnerName" required placeholder="e.g., Venkat Rao" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label for="leadFactoryName" class="block text-xs font-bold text-slate-300 mb-1">Factory / Company Name *</label>
+            <input type="text" id="leadFactoryName" required placeholder="e.g., Sri Balaji Precision Works" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="leadIndustry" class="block text-xs font-bold text-slate-300 mb-1">Primary Manufacturing Sector *</label>
+            <select id="leadIndustry" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="CNC / Precision Machining">CNC / Precision Machining</option>
+              <option value="Plastics / Injection Molding">Plastics / Injection Molding</option>
+              <option value="Packaging & Corrugation">Packaging &amp; Corrugation</option>
+              <option value="Metal Fabrication & Stampings">Metal Fabrication &amp; Stampings</option>
+              <option value="Food Processing / Pharma">Food Processing / Pharma</option>
+              <option value="Other Industrial Manufacturing">Other Industrial Manufacturing</option>
+            </select>
+          </div>
+          <div>
+            <label for="leadWhatsApp" class="block text-xs font-bold text-slate-300 mb-1">WhatsApp Number *</label>
+            <input type="tel" id="leadWhatsApp" required placeholder="e.g., +91 98480 XXXXX" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="leadBottleneck" class="block text-xs font-bold text-slate-300 mb-1">Biggest Shop-Floor or Sales Bottleneck</label>
+          <select id="leadBottleneck" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+            <option value="Morning Production Delays & Material/Machine Waiting">Morning Production Delays &amp; Material/Machine Waiting</option>
+            <option value="Slow RFQ-to-Quote Turnaround (Taking 2–5 Days)">Slow RFQ-to-Quote Turnaround (Taking 2–5 Days)</option>
+            <option value="Unclosed Quotes Sitting Without Follow-Up">Unclosed Quotes Sitting Without Follow-Up</option>
+            <option value="Vendor PO Delays & Raw Material Shortages">Vendor PO Delays &amp; Raw Material Shortages</option>
+            <option value="Junior Operator Errors / Tribal Knowledge Loss">Junior Operator Errors / Tribal Knowledge Loss</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg transition cursor-pointer">
+            Confirm Audit Request &rarr;
+          </button>
+          <button type="button" onclick="launchDirectWhatsApp('DELAY')" class="py-3 px-4 rounded-xl bg-obsidian hover:bg-slate-900 border border-hairline text-emerald-400 font-bold text-xs transition cursor-pointer">
+            Quick WhatsApp ("DELAY")
+          </button>
+        </div>
+      </form>
+
+      <!-- Confirmation View (Shown on Submit) -->
+      <div id="auditConfirmationView" class="hidden p-6 space-y-4">
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4">
+          <div class="flex items-center gap-2 text-emerald-400 font-extrabold text-sm mb-1">
+            <span>&#10003;</span>
+            <span>Audit Dossier Generated!</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed" id="confirmationSummaryText">
+            Your 15-minute plant workflow audit brief is ready. Tap below to send your pre-filled brief directly via WhatsApp for priority scheduling.
+          </p>
+        </div>
+
+        <div class="bg-obsidian border border-hairline rounded-xl p-3">
+          <label for="generatedWhatsAppMsg" class="block text-[11px] font-mono text-slate-400 mb-1">PRE-FILLED WHATSAPP BRIEF:</label>
+          <textarea id="generatedWhatsAppMsg" rows="4" class="w-full bg-transparent text-xs text-slate-200 font-mono focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <a id="modalWhatsAppDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs text-center transition">
+            Send Brief on WhatsApp Now &rarr;
+          </a>
+          <button type="button" onclick="copyGeneratedBrief()" class="py-3 px-4 rounded-xl bg-obsidian hover:bg-slate-900 border border-hairline text-slate-200 font-bold text-xs cursor-pointer">
+            Copy Text
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CUSTOMIZE AGENCY BRANDING                                    -->
+  <!-- ===================================================================== -->
+  <div id="brandingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-steel border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-obsidian px-5 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-400">White-Label Presenter Mode</span>
+          <h3 class="text-base font-extrabold text-white">Customize Agency Branding</h3>
+        </div>
+        <button type="button" onclick="closeBrandingModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-steel border border-hairline cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <p class="text-xs text-slate-400">
+          Update your agency name, WhatsApp number, and email below before presenting live or exporting the 1-page PDF checklist for a prospect.
+        </p>
+
+        <div>
+          <label for="cfgBrandName" class="block text-xs font-bold text-slate-300 mb-1">Agency / Studio Name</label>
+          <input type="text" id="cfgBrandName" value="SURYA PAVANI" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label for="cfgBrandTagline" class="block text-xs font-bold text-slate-300 mb-1">Sub-Tagline</label>
+          <input type="text" id="cfgBrandTagline" value="Industrial AI Systems" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label for="cfgWhatsAppNumber" class="block text-xs font-bold text-slate-300 mb-1">WhatsApp Number (Digits with Country Code)</label>
+          <input type="text" id="cfgWhatsAppNumber" value="919848000000" placeholder="e.g., 919848012345" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label for="cfgEmail" class="block text-xs font-bold text-slate-300 mb-1">Contact Email / Website</label>
+          <input type="text" id="cfgEmail" value="audit@sp-powertech.ai.studio" class="w-full rounded-lg bg-obsidian border border-hairline px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="saveBrandingSettings()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+            Apply &amp; Save Branding
+          </button>
+          <button type="button" onclick="closeBrandingModal()" class="py-2.5 px-4 rounded-xl bg-obsidian border border-hairline text-slate-300 font-bold text-xs cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-slate-100 border border-amber-500/40 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINT-ONLY 1-PAGE A4 CHECKLIST SHEET (TRIGGERED BY EXPORT PDF)        -->
+  <!-- ===================================================================== -->
+  <div id="printableSheet">
+    <div style="background:#0f172a; color:#ffffff; padding:11px 15px; border-radius:6px; border-left:6px solid #f59e0b; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+        <span style="background:#f59e0b; color:#0f172a; font-size:7.5pt; font-weight:800; text-transform:uppercase; padding:2px 7px; border-radius:3px;">Shop-Floor Operations Tool</span>
+        <span style="font-size:7.8pt; color:#cbd5e1;">Shift Date: ____ / ____ / 202__ &nbsp;|&nbsp; Lead: _______________</span>
+      </div>
+      <div style="font-size:14pt; font-weight:800; line-height:1.18; margin-bottom:2px;">THE 15-MINUTE DAILY PRODUCTION DELAY PREVENTION CHECKLIST</div>
+      <div style="font-size:8.6pt; color:#e2e8f0;">How to Spot &amp; Stop Bottlenecks Before 10:00 AM Without Hiring Extra Supervisors</div>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:6px 10px; margin-bottom:8px; font-size:8.3pt;">
+      <strong>Why This Works:</strong> Most dispatch delays do not happen at 4:00 PM when a shipment misses the truck—they are already locked in by <strong>9:30 AM</strong> due to silent handoff gaps between stores, maintenance, and the floor. Complete these 5 checks every morning before first-shift production hits full speed.
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <!-- Print Step 1 -->
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #e2e8f0; padding-bottom:4px; margin-bottom:5px;">
+          <strong style="font-size:9pt; color:#0f172a;">1. First-Hour Material &amp; Tooling</strong>
+          <span style="background:#e2e8f0; font-size:7pt; font-weight:700; padding:1px 6px; border-radius:10px;">4 Mins</span>
+        </div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>Next-24-Hour BOM Staging:</strong> Raw materials, fasteners, and packing physically staged at workstations for today &amp; tomorrow.</div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>Tooling &amp; Consumables Ready:</strong> Dies, molds, cutting inserts, welding wire, and lubricants pre-staged at machines before shift start.</div>
+        <div style="font-size:8.1pt;">&#9744; <strong>Vendor ETA Red-Flag Check:</strong> Any critical POs due today/tomorrow unconfirmed? <em>(If yes, swap in an alternate batch immediately).</em></div>
+      </div>
+
+      <!-- Print Step 2 -->
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #e2e8f0; padding-bottom:4px; margin-bottom:5px;">
+          <strong style="font-size:9pt; color:#0f172a;">2. Machine &amp; Maintenance Pulse</strong>
+          <span style="background:#e2e8f0; font-size:7pt; font-weight:700; padding:1px 6px; border-radius:10px;">3 Mins</span>
+        </div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>Yesterday’s Unlogged Micro-Stops:</strong> Ask outgoing operator: <em>"Which machine ran sluggish, overheated, or needed extra adjustment?"</em></div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>Critical Spare Buffer:</strong> High-wear spares (belts, sensors, bearings, fuses) for top 3 bottleneck machines confirmed in cabinet.</div>
+        <div style="font-size:8.1pt;">&#9744; <strong>First-Piece QC Sign-Off:</strong> First unit off the line passed inspection within 15 mins of startup.</div>
+      </div>
+
+      <!-- Print Step 3 -->
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #e2e8f0; padding-bottom:4px; margin-bottom:5px;">
+          <strong style="font-size:9pt; color:#0f172a;">3. Single-Point Labor Coverage</strong>
+          <span style="background:#e2e8f0; font-size:7pt; font-weight:700; padding:1px 6px; border-radius:10px;">3 Mins</span>
+        </div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>Bottleneck Station Staffing:</strong> All high-skill stations (CNC setup, TIG welding, final testing) staffed and clocked in for today’s shift.</div>
+        <div style="font-size:8.1pt;">&#9744; <strong>Cross-Trained Backup Assigned:</strong> If a lead operator is absent or leaves early, a backup operator is assigned before 9:00 AM.</div>
+      </div>
+
+      <!-- Print Step 4 -->
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #e2e8f0; padding-bottom:4px; margin-bottom:5px;">
+          <strong style="font-size:9pt; color:#0f172a;">4. Floor-to-Dispatch Handoff</strong>
+          <span style="background:#e2e8f0; font-size:7pt; font-weight:700; padding:1px 6px; border-radius:10px;">3 Mins</span>
+        </div>
+        <div style="font-size:8.1pt; margin-bottom:4px;">&#9744; <strong>48-Hour Dispatch Lock:</strong> Top 3 orders leaving in 48 hours have boxes, labels, and invoice/E-way bill details staged now.</div>
+        <div style="font-size:8.1pt;">&#9744; <strong>Rework Pile Assigned:</strong> Yesterday’s QC hold/rework bin assigned to a named technician with a same-day completion target.</div>
+      </div>
+    </div>
+
+    <!-- Print Step 5 -->
+    <div style="border:1.5px solid #0f172a; background:#fefce8; border-radius:5px; padding:7px 10px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid #fde047; padding-bottom:3px; margin-bottom:4px;">
+        <strong style="font-size:9pt; color:#0f172a;">5. The 2-Minute Daily Owner Pulse (The "One Red Flag" Rule)</strong>
+        <span style="background:#fde047; font-size:7pt; font-weight:800; padding:1px 6px; border-radius:10px;">2 Mins &bull; By 10:00 AM</span>
+      </div>
+      <div style="font-size:8.2pt;">&#9744; <strong>Single Threat Escalation:</strong> By 10:00 AM sharp, the floor supervisor answers one question: <em>"What is the single biggest threat to today’s dispatch target, and what is being done before noon to fix it?"</em></div>
+    </div>
+
+    <!-- Print Tracker & Benchmark -->
+    <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:8px; margin-bottom:8px;">
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:7px 10px; background:#f8fafc;">
+        <div style="font-size:8pt; font-weight:800; text-transform:uppercase; margin-bottom:4px;">5-Day Morning Score Tracker (Before 10:00 AM)</div>
+        <table style="width:100%; border-collapse:collapse; font-size:7.8pt; background:#ffffff;">
+          <tr>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Mon</th>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Tue</th>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Wed</th>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Thu</th>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Fri</th>
+            <th style="border:1px solid #cbd5e1; padding:3px; background:#e2e8f0;">Sat</th>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+            <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">___/11</td>
+          </tr>
+        </table>
+      </div>
+      <div style="border:1px solid #cbd5e1; border-radius:5px; padding:7px 10px; background:#f8fafc; font-size:7.9pt;">
+        <div style="font-size:8pt; font-weight:800; text-transform:uppercase; margin-bottom:3px;">Your Floor Control Benchmark</div>
+        <div style="margin-bottom:2px;">&#9679; <strong>10–11 Checks:</strong> High-control floor. Delays caught early.</div>
+        <div style="margin-bottom:2px;">&#9679; <strong>7–9 Checks:</strong> Reactive mode (~15–25% lost capacity).</div>
+        <div>&#9679; <strong>Under 7:</strong> Firefighting mode (overtime &amp; rush freight).</div>
+      </div>
+    </div>
+
+    <!-- Print Bridge CTA -->
+    <div style="background:#0f172a; color:#f8fafc; border-radius:6px; padding:9px 12px; border-top:4px solid #f59e0b;">
+      <div style="font-size:9pt; font-weight:800; color:#fbbf24; margin-bottom:2px;">TIRED OF CHASING UPDATES? AUTOMATE THIS ENTIRE CHECKLIST.</div>
+      <div style="font-size:7.9pt; color:#e2e8f0; margin-bottom:6px;">We connect your existing stock sheets, vendor emails, and WhatsApp so this check runs automatically in the background:</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; font-size:7.5pt;">
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:4px; padding:5px 7px;">
+          <strong style="color:#fbbf24; display:block;">6:00 AM &bull; Auto-Scan</strong>
+          AI checks today’s orders vs. stock &amp; vendor ETAs, alerting stores if anything is missing.
+        </div>
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:4px; padding:5px 7px;">
+          <strong style="color:#fbbf24; display:block;">8:30 AM &bull; 3-Tap Log</strong>
+          Supervisors tap 3 buttons on WhatsApp to log machine status &amp; absences—zero paperwork.
+        </div>
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:4px; padding:5px 7px;">
+          <strong style="color:#fbbf24; display:block;">10:00 AM &bull; Owner Brief</strong>
+          You get one clean 2-line WhatsApp summary showing only the red flags needing your eye.
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #334155; padding-top:4px; font-size:7.8pt;">
+        <div><strong>Want a free 15-min workflow map for your plant? Message <span style="background:#f59e0b; color:#0f172a; padding:1px 5px; border-radius:3px; font-weight:800;">"DELAY"</span></strong></div>
+        <div id="printFooterContact" style="color:#94a3b8;">SURYA PAVANI | Industrial AI Systems &bull; +91 98480 00000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE & AGENCY BRANDING CONFIGURATION
+    // -----------------------------------------------------------------------
+    let agencyConfig = {
+      brandName: 'SURYA PAVANI',
+      tagline: 'Industrial AI Systems',
+      whatsappNumber: '919848000000',
+      email: 'audit@sp-powertech.ai.studio'
+    };
+
+    let calcState = {
+      currency: 'INR', // 'INR' or 'USD'
+      lines: 6,
+      rate: 2500,
+      delayMins: 45,
+      shifts: 2,
+      days: 300,
+      scrapPct: 4.5
+    };
+
+    const AI_MODULES = [
+      {
+        num: 'MODULE 01',
+        badge: 'FLAGSHIP MORNING CONTROL',
+        title: '10:00 AM Production Delay & WhatsApp Pulse Bot',
+        problem: 'Owners only discover missing raw materials, absent CNC operators, or yesterday’s sluggish machines at 4:00 PM when dispatch trucks are already waiting.',
+        outcome: 'Cuts unplanned morning waiting time by 35%–50% within 14 days without adding a single supervisor.',
+        timeline: [
+          { time: '06:00 AM', label: 'Automated Stock & PO Scan', desc: 'AI cross-checks today’s production schedule against your Google Sheet/Excel stock and pending vendor ETAs.' },
+          { time: '08:30 AM', label: 'Supervisor 3-Tap WhatsApp Check-In', desc: 'Floor leads receive 3 quick WhatsApp buttons to log machine readiness, tooling, and operator absences in 20 seconds.' },
+          { time: '10:00 AM', label: 'Executive 2-Line Owner Brief', desc: 'You receive a clean WhatsApp summary highlighting only unresolved red flags needing your intervention.' }
+        ],
+        stack: 'WhatsApp Business API • Google Sheets / Excel • Automated Alert Engine'
+      },
+      {
+        num: 'MODULE 02',
+        badge: 'REVENUE ACCELERATION',
+        title: '10-Minute AI RFQ-to-Quote Engine',
+        problem: 'Estimating engineers spend 3–5 days manually reading 40-page PDF blueprints, extracting Bills of Materials (BOMs), and typing numbers into Excel—losing high-margin bids to faster competitors.',
+        outcome: 'Delivers accurate, standardized quotes in under 10 minutes—tripling your quote velocity without hiring extra estimators.',
+        timeline: [
+          { time: 'STEP 01', label: 'Drawing & Spec Extraction', desc: 'AI parses incoming customer emails, PDF drawings, tolerances, and material grades automatically.' },
+          { time: 'STEP 02', label: 'Live Rate & Cycle-Time Lookup', desc: 'Matches extracted BOM items against your current raw material rate card and machine hourly rates.' },
+          { time: 'STEP 03', label: '1-Click Approval Draft', desc: 'Generates a branded PDF quotation and WhatsApp/email draft ready for your sales engineer’s final sign-off.' }
+        ],
+        stack: 'Document Vision AI • Material Rate Matrix • Email/WhatsApp Auto-Drafter'
+      },
+      {
+        num: 'MODULE 03',
+        badge: 'INSTANT PIPELINE RECOVERY',
+        title: 'Dead Quote Revival AI Agent',
+        problem: 'Dozens of industrial quotes sit unclosed in your "Sent" folder every month because your team is too busy handling active production fires to follow up.',
+        outcome: 'Recovers 12%–18% of dormant quotes into closed purchase orders automatically.',
+        timeline: [
+          { time: 'DAY 3 & 7', label: 'Non-Pushy Technical Check-In', desc: 'Sends personalized WhatsApp/email check-ins asking if drawing specs, lead times, or batch quantities need adjustment.' },
+          { time: 'DAY 14 & 30', label: 'Capacity Slot & Batch Alert', desc: 'Notifies procurement managers when machine capacity opens up for faster delivery on their quoted part.' },
+          { time: 'HOT REPLY', label: 'Instant Sales Handoff', desc: 'The moment a buyer replies with intent, AI alerts your sales lead on WhatsApp with full quote context.' }
+        ],
+        stack: 'CRM / Quote Sheet Sync • Multi-Channel WhatsApp & Email Sequences'
+      },
+      {
+        num: 'MODULE 04',
+        badge: 'SUPPLY CHAIN PROTECTION',
+        title: 'Supplier ETA & Raw Material Early-Warning Monitor',
+        problem: 'Single-source vendor delays and sudden raw material shortages stall assembly lines mid-shift and force expensive emergency rush freight.',
+        outcome: 'Flags unconfirmed deliveries 48 hours before line starvation and automates backup vendor RFQs.',
+        timeline: [
+          { time: 'T-48 HRS', label: 'Automated Vendor Confirmation Ping', desc: 'Bot automatically messages suppliers 48 hours before scheduled delivery to confirm dispatch & vehicle details.' },
+          { time: 'T-24 HRS', label: 'Re-Order Threshold Trigger', desc: 'Detects when steel, resin, aluminum, or packaging dips below safety stock based on open work orders.' },
+          { time: 'BACKUP', label: 'Auto-RFQ to Approved Alternates', desc: 'Drafts and dispatches instant rate/lead-time inquiries to 3 pre-approved backup suppliers.' }
+        ],
+        stack: 'PO Tracker Sync • Supplier WhatsApp Bot • Safety-Stock Guardrails'
+      },
+      {
+        num: 'MODULE 05',
+        badge: 'SHOP-FLOOR INTELLIGENCE',
+        title: 'Multilingual Shop-Floor SOP Copilot',
+        problem: 'Critical machine setup parameters and troubleshooting fixes live inside the heads of 1–2 senior operators—causing scrap spikes whenever they are on leave.',
+        outcome: 'Cuts junior operator setup errors by 40% with instant, voice-friendly answers in Telugu, Hindi, Tamil, and English.',
+        timeline: [
+          { time: 'CAPTURE', label: '3-Minute Voice-to-SOP Extraction', desc: 'Senior technicians record a 3-minute voice note; AI structures it into a clean, illustrated step-by-step SOP.' },
+          { time: 'SCAN QR', label: 'Machine-Mounted QR Access', desc: 'Operators scan a QR sticker on any CNC, press, or molding machine to open the WhatsApp Copilot.' },
+          { time: 'RESOLVE', label: 'Native-Language Troubleshooting', desc: 'Operators ask questions in Telugu, Hindi, Tamil, or English and get exact machine-specific steps immediately.' }
+        ],
+        stack: 'WhatsApp Voice & Text AI • Machine SOP Knowledge Base • QR Station Tags'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. INITIALIZATION
+    // -----------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+      loadSavedBranding();
+      recalculateMarginLeak();
+      selectModule(0);
+      updateAuditScore();
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. MARGIN LEAK & DELAY COST CALCULATOR LOGIC
+    // -----------------------------------------------------------------------
+    function setCurrency(curr) {
+      if (calcState.currency === curr) return;
+      calcState.currency = curr;
+
+      const rateSlider = document.getElementById('calcRate');
+      const btnINR = document.getElementById('btnCurrencyINR');
+      const btnUSD = document.getElementById('btnCurrencyUSD');
+      const scaleLabels = document.getElementById('rateScaleLabels');
+
+      if (curr === 'INR') {
+        btnINR.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+        btnUSD.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition cursor-pointer';
+        rateSlider.min = 500;
+        rateSlider.max = 15000;
+        rateSlider.step = 100;
+        rateSlider.value = 2500;
+        scaleLabels.innerHTML = '<span>₹500/hr</span><span>₹7,500/hr</span><span>₹15,000/hr</span>';
+      } else {
+        btnUSD.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+        btnINR.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition cursor-pointer';
+        rateSlider.min = 25;
+        rateSlider.max = 400;
+        rateSlider.step = 5;
+        rateSlider.value = 85;
+        scaleLabels.innerHTML = '<span>$25/hr</span><span>$200/hr</span><span>$400/hr</span>';
+      }
+      recalculateMarginLeak();
+    }
+
+    function setShifts(num) {
+      calcState.shifts = num;
+      [1, 2, 3].forEach(s => {
+        const btn = document.getElementById(`shiftBtn${s}`);
+        if (s === num) {
+          btn.className = 'shift-btn py-2 rounded-lg font-mono text-xs font-bold bg-amber-500 text-slate-950 border border-amber-500 cursor-pointer';
+        } else {
+          btn.className = 'shift-btn py-2 rounded-lg font-mono text-xs font-bold bg-obsidian border border-hairline text-slate-300 hover:border-amber-500/50 cursor-pointer';
+        }
+      });
+      recalculateMarginLeak();
+    }
+
+    function formatMoney(amount) {
+      const rounded = Math.round(amount);
+      if (calcState.currency === 'INR') {
+        return '₹' + rounded.toLocaleString('en-IN');
+      } else {
+        return '$' + rounded.toLocaleString('en-US');
+      }
+    }
+
+    function recalculateMarginLeak() {
+      calcState.lines = parseInt(document.getElementById('calcLines').value, 10);
+      calcState.rate = parseInt(document.getElementById('calcRate').value, 10);
+      calcState.delayMins = parseInt(document.getElementById('calcDelayMins').value, 10);
+      calcState.days = parseInt(document.getElementById('calcDays').value, 10);
+      calcState.scrapPct = parseFloat(document.getElementById('calcScrap').value);
+
+      // Update input badges
+      document.getElementById('valLines').textContent = `${calcState.lines} ${calcState.lines === 1 ? 'Machine' : 'Machines'}`;
+      document.getElementById('valRate').textContent = `${formatMoney(calcState.rate)} / hr`;
+      document.getElementById('valDelayMins').textContent = `${calcState.delayMins} mins / shift`;
+      document.getElementById('valDays').textContent = `${calcState.days} Days`;
+      document.getElementById('valScrap').textContent = `${calcState.scrapPct.toFixed(1)}%`;
+
+      // Calculations
+      // 1. Annual Lost Machine Hours = Lines * (DelayMins / 60) * Shifts * WorkingDays
+      const lostHoursPerYear = calcState.lines * (calcState.delayMins / 60) * calcState.shifts * calcState.days;
+      const annualDowntimeLoss = lostHoursPerYear * calcState.rate;
+
+      // 2. Gross Annual Capacity Value = Lines * 8 hrs * Shifts * WorkingDays * Rate
+      const totalScheduledHours = calcState.lines * 8 * calcState.shifts * calcState.days;
+      const annualProductionValue = totalScheduledHours * calcState.rate;
+      const annualScrapLoss = annualProductionValue * (calcState.scrapPct / 100);
+
+      // 3. Conservative Recoverable Margin (42% benchmark recovery on combined bleed)
+      const totalBleed = annualDowntimeLoss + annualScrapLoss;
+      const recoverableMargin = totalBleed * 0.42;
+
+      // Render outputs
+      document.getElementById('outDowntimeLoss').textContent = formatMoney(annualDowntimeLoss);
+      document.getElementById('outDowntimeHours').textContent = `${Math.round(lostHoursPerYear).toLocaleString()} lost machine-hours / year`;
+      document.getElementById('outScrapLoss').textContent = formatMoney(annualScrapLoss);
+      document.getElementById('outRecoverable').textContent = `${formatMoney(recoverableMargin)} / yr`;
+    }
+
+    function openAuditModalWithCalc() {
+      const downtimeStr = document.getElementById('outDowntimeLoss').textContent;
+      const scrapStr = document.getElementById('outScrapLoss').textContent;
+      const recStr = document.getElementById('outRecoverable').textContent;
+      const summary = `Audit Snapshot: ${calcState.lines} machines, ${calcState.delayMins}m delay/shift (${downtimeStr} downtime + ${scrapStr} scrap | Est. ${recStr} recoverable)`;
+      openAuditModal(summary);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. INTERACTIVE 15-MINUTE PRODUCTION DELAY AUDIT LOGIC
+    // -----------------------------------------------------------------------
+    function toggleAuditItem(el) {
+      el.classList.toggle('checked');
+      const isChecked = el.classList.contains('checked');
+      el.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+      updateAuditScore();
+    }
+
+    function handleAuditKey(event, el) {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        toggleAuditItem(el);
+      }
+    }
+
+    function updateAuditScore() {
+      const total = document.querySelectorAll('.audit-item').length;
+      const checked = document.querySelectorAll('.audit-item.checked').length;
+      document.getElementById('auditScoreDisplay').textContent = `${checked} / ${total}`;
+
+      const badge = document.getElementById('auditStatusBadge');
+      if (checked >= 10) {
+        badge.textContent = 'HIGH-CONTROL FLOOR';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else if (checked >= 7) {
+        badge.textContent = 'REACTIVE MODE (~20% LOSS)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+      } else {
+        badge.textContent = 'FIREFIGHTING MODE';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+      }
+    }
+
+    function resetAuditChecks() {
+      document.querySelectorAll('.audit-item').forEach(item => {
+        item.classList.remove('checked');
+        item.setAttribute('aria-checked', 'false');
+      });
+      updateAuditScore();
+      showToast('Audit checklist reset to 0 / 11.');
+    }
+
+    function exportChecklistPDF() {
+      showToast('Preparing 1-page A4 print/PDF layout...');
+      setTimeout(() => {
+        window.print();
+      }, 250);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. AI AUTOMATION SUITE SPOTLIGHT TABS
+    // -----------------------------------------------------------------------
+    function selectModule(index) {
+      // Update tab button styles
+      AI_MODULES.forEach((_, idx) => {
+        const btn = document.getElementById(`modTab${idx}`);
+        if (idx === index) {
+          btn.className = 'mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer shadow';
+        } else {
+          btn.className = 'mod-tab px-4 py-2 rounded-xl text-xs font-bold bg-steel border border-hairline text-slate-300 hover:text-white transition cursor-pointer';
+        }
+      });
+
+      const mod = AI_MODULES[index];
+      const spotlight = document.getElementById('moduleSpotlight');
+
+      const timelineHtml = mod.timeline.map(step => `
+        <div class="rounded-xl bg-obsidian/90 border border-hairline p-4">
+          <div class="font-mono text-xs font-extrabold text-amber-400 mb-1">${step.time} &bull; ${step.label}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${step.desc}</p>
+        </div>
+      `).join('');
+
+      spotlight.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-hairline pb-5 mb-5">
+          <div>
+            <div class="flex items-center gap-2.5 mb-1.5">
+              <span class="font-mono text-xs font-extrabold text-amber-400">${mod.num}</span>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">${mod.badge}</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">${mod.title}</h3>
+          </div>
+          <button type="button" onclick="openAuditModal('Deploy ${mod.title}')" class="shrink-0 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition cursor-pointer">
+            Map This Module For My Plant &rarr;
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="rounded-xl bg-rose-950/20 border border-rose-500/25 p-4">
+            <div class="font-mono text-[11px] font-bold text-rose-400 uppercase mb-1">The Bottleneck Solved</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${mod.problem}</p>
+          </div>
+          <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/25 p-4">
+            <div class="font-mono text-[11px] font-bold text-emerald-400 uppercase mb-1">Measured Plant Outcome</div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">${mod.outcome}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          ${timelineHtml}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-[11px] font-mono text-slate-400">
+          <span>INTEGRATION STACK: <strong class="text-slate-200">${mod.stack}</strong></span>
+          <span class="text-emerald-400">14-Day Shadow-Mode Rollout</span>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. LEAD CAPTURE MODAL & WHATSAPP LAUNCHER
+    // -----------------------------------------------------------------------
+    let currentAuditContext = 'Free 15-Min Plant Workflow Audit';
+
+    function openAuditModal(contextText) {
+      currentAuditContext = contextText || 'Free 15-Min Plant Workflow Audit';
+      const modal = document.getElementById('auditModal');
+      const form = document.getElementById('auditLeadForm');
+      const confirmView = document.getElementById('auditConfirmationView');
+      const banner = document.getElementById('auditContextBanner');
+
+      form.classList.remove('hidden');
+      confirmView.classList.add('hidden');
+
+      if (contextText) {
+        banner.textContent = contextText;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuditModal() {
+      const modal = document.getElementById('auditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitAuditForm(event) {
+      event.preventDefault();
+      const owner = document.getElementById('leadOwnerName').value.trim();
+      const factory = document.getElementById('leadFactoryName').value.trim();
+      const industry = document.getElementById('leadIndustry').value;
+      const phone = document.getElementById('leadWhatsApp').value.trim();
+      const bottleneck = document.getElementById('leadBottleneck').value;
+
+      const msg = [
+        `DELAY — Plant Workflow Audit Request`,
+        `Owner: ${owner}`,
+        `Factory: ${factory} (${industry})`,
+        `WhatsApp: ${phone}`,
+        `Primary Bottleneck: ${bottleneck}`,
+        `Focus: ${currentAuditContext}`
+      ].join('\n');
+
+      document.getElementById('generatedWhatsAppMsg').value = msg;
+      const cleanNumber = agencyConfig.whatsappNumber.replace(/\D/g, '');
+      const waBase = cleanNumber ? `https://wa.me/${cleanNumber}` : `https://wa.me/`;
+      document.getElementById('modalWhatsAppDirectLink').href = `${waBase}?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById('auditLeadForm').classList.add('hidden');
+      document.getElementById('auditConfirmationView').classList.remove('hidden');
+      showToast('Audit brief generated! Ready to send on WhatsApp.');
+    }
+
+    function copyGeneratedBrief() {
+      const textarea = document.getElementById('generatedWhatsAppMsg');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Audit brief copied to clipboard!');
+      } catch (e) {
+        showToast('Press Ctrl+C / Cmd+C to copy.');
+      }
+    }
+
+    function launchDirectWhatsApp(keyword) {
+      const text = `${keyword} — Hi ${agencyConfig.brandName}! I'd like a free 15-minute workflow map to automate our morning shop-floor production checks.`;
+      const cleanNumber = agencyConfig.whatsappNumber.replace(/\D/g, '');
+      const waBase = cleanNumber ? `https://wa.me/${cleanNumber}` : `https://wa.me/`;
+      window.open(`${waBase}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. AGENCY BRANDING CUSTOMIZER & MOBILE MENU
+    // -----------------------------------------------------------------------
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function openBrandingModal() {
+      document.getElementById('cfgBrandName').value = agencyConfig.brandName;
+      document.getElementById('cfgBrandTagline').value = agencyConfig.tagline;
+      document.getElementById('cfgWhatsAppNumber').value = agencyConfig.whatsappNumber;
+      document.getElementById('cfgEmail').value = agencyConfig.email;
+
+      const modal = document.getElementById('brandingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBrandingModal() {
+      const modal = document.getElementById('brandingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveBrandingSettings() {
+      agencyConfig.brandName = document.getElementById('cfgBrandName').value.trim() || 'SURYA PAVANI';
+      agencyConfig.tagline = document.getElementById('cfgBrandTagline').value.trim() || 'Industrial AI Systems';
+      agencyConfig.whatsappNumber = document.getElementById('cfgWhatsAppNumber').value.trim() || '919848000000';
+      agencyConfig.email = document.getElementById('cfgEmail').value.trim() || 'audit@sp-powertech.ai.studio';
+
+      applyBrandingToUI();
+      try {
+        localStorage.setItem('sp_industrial_ai_branding', JSON.stringify(agencyConfig));
+      } catch (e) {}
+
+      closeBrandingModal();
+      showToast('Agency branding updated across site & printable PDF!');
+    }
+
+    function loadSavedBranding() {
+      try {
+        const raw = localStorage.getItem('sp_industrial_ai_branding');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          agencyConfig = { ...agencyConfig, ...parsed };
+        }
+      } catch (e) {}
+      applyBrandingToUI();
+    }
+
+    function applyBrandingToUI() {
+      document.title = `${agencyConfig.brandName} | ${agencyConfig.tagline}`;
+      document.getElementById('navBrandName').textContent = agencyConfig.brandName;
+      document.getElementById('navBrandTagline').textContent = agencyConfig.tagline;
+      document.getElementById('footerBrandName').textContent = `${agencyConfig.brandName} | ${agencyConfig.tagline}`;
+      document.getElementById('footerCopyrightName').textContent = `${agencyConfig.brandName} AI Systems`;
+
+      const displayPhone = agencyConfig.whatsappNumber.startsWith('+')
+        ? agencyConfig.whatsappNumber
+        : `+${agencyConfig.whatsappNumber}`;
+
+      document.getElementById('footerContactLine').textContent = `WhatsApp: ${displayPhone} • ${agencyConfig.email}`;
+      document.getElementById('printFooterContact').textContent = `${agencyConfig.brandName} • ${displayPhone} • ${agencyConfig.email}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._spToastTimer);
+      window._spToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
